@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AllamTechno — تسجيل الدخول</title>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="logo"><svg viewBox="0 0 48 48" fill="none"><path d="M8 38L26 10l12 22h-8l-4-8-4 8H8z" stroke="white" stroke-width="3"/><circle cx="30" cy="14" r="2.8" fill="white"/></svg></div>
+    <div class="l-title">AllamTechno</div>
+    <div class="l-sub">نظام إدارة شركات التوصيل — <b>برمجة: المهندس أحمد علام</b></div>
+    <div class="row"><label>اسم المستخدم</label><input id="u" value="Ahmedallam" placeholder="Ahmedallam أو Admin"/></div>
+    <div class="row"><label>كلمة المرور</label><input id="p" value="5781829" type="password" placeholder="••••••••"/></div>
+    <div class="err" id="err">بيانات الدخول غير صحيحة.</div>
+    <div class="row"><button class="a-btn" onclick="login()">دخول</button></div>
+    <div class="meta">AllamTechno © 2025</div>
+  </div>
+</div>
+<script>
+const users={ahmedallam:{pass:'5781829',role:'developer'},admin:{pass:'102030405060',role:'admin'}};
+function login(){
+  const u=document.getElementById('u').value.trim().toLowerCase();
+  const p=document.getElementById('p').value.trim();
+  if(users[u] && users[u].pass===p){
+    localStorage.setItem('AT_session', JSON.stringify({user:u,role:users[u].role}));
+    location.href='splash.html';
+  }else{
+    document.getElementById('err').style.display='block';
+  }
+}
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AllamTechno — جار الدخول</title>
+<link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+<div class="splash">
+  <div class="s-card">
+    <div class="logo" style="width:72px;height:72px;border-radius:16px;margin:0 auto 10px">
+      <svg viewBox="0 0 48 48" fill="none"><path d="M8 38L26 10l12 22h-8l-4-8-4 8H8z" stroke="white" stroke-width="3"/><circle cx="30" cy="14" r="2.8" fill="white"/></svg>
+    </div>
+    <h2 style="text-align:center;margin:6px 0">أهلاً بك في <b>AllamTechno</b></h2>
+    <p style="text-align:center;color:var(--muted);font-weight:700;margin:4px 0 0 0">سوف يتم الدخول الآن…</p>
+    <div class="spinner"></div>
+  </div>
+</div>
+<script>
+if(!localStorage.getItem('AT_session')){ location.href='login.html'; }
+setTimeout(()=>location.href='index.html', 3000);
+</script>
+</body></html>

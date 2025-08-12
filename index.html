@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AllamTechno — الرئيسية</title>
+<link rel="stylesheet" href="assets/style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="slogo"><svg viewBox="0 0 48 48" fill="none"><path d="M8 38L26 10l12 22h-8l-4-8-4 8H8z" stroke="white" stroke-width="3"/></svg></div>
+      <div class="name">AllamTechno</div>
+      <div class="desc">نظام إدارة شركة توصيل</div>
+    </div>
+    <div class="menu">
+      <div class="item" onclick="go('home')">الرئيسية</div>
+
+      <div class="item" onclick="toggle('m-orders')">إدارة الطلبات</div>
+      <div class="sub" id="m-orders">
+        <a href="#" onclick="go('orders')">لوحة الطلبات</a>
+        <a href="#" onclick="go('assign')">إسناد طلب</a>
+      </div>
+
+      <div class="item" onclick="toggle('m-drivers')">السائقون</div>
+      <div class="sub" id="m-drivers">
+        <a href="#" onclick="go('drivers')">إدارة السائقين</a>
+        <a href="#" onclick="go('shifts')">جداول الشيفتات</a>
+        <a href="#" onclick="go('perf')">تتبع الأداء</a>
+      </div>
+
+      <div class="item" onclick="toggle('m-fleet')">المركبات والصيانة</div>
+      <div class="sub" id="m-fleet">
+        <a href="#" onclick="go('fleet')">إدارة المركبات</a>
+        <a href="#" onclick="go('oil')">تغيير الزيت</a>
+        <a href="#" onclick="go('fuel')">بنزين</a>
+        <a href="#" onclick="go('service')">صيانة عامة</a>
+      </div>
+
+      <div class="item" onclick="toggle('m-acc')">المحاسبة</div>
+      <div class="sub" id="m-acc">
+        <a href="#" onclick="go('ledger')">حركة الحسابات</a>
+        <a href="#" onclick="go('contracts')">العقود</a>
+        <a href="#" onclick="go('invoices')">الفواتير</a>
+      </div>
+
+      <div class="item" onclick="toggle('m-reports')">التقارير</div>
+      <div class="sub" id="m-reports">
+        <a href="#" onclick="go('rpt-day')">تقرير اليوم</a>
+        <a href="#" onclick="go('rpt-range')">تقرير من/إلى</a>
+        <a href="#" onclick="go('rpt-drivers')">أداء السائقين</a>
+      </div>
+
+      <div class="item" onclick="toggle('m-settings')">الإعدادات</div>
+      <div class="sub" id="m-settings">
+        <a href="#" onclick="go('settings')">إعدادات المظهر</a>
+        <a href="#" onclick="go('dev')">إعدادات المطوّر</a>
+        <a href="#" onclick="logout()">تسجيل الخروج</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div class="searchbar">🔎 <input id="globalSearch" placeholder="بحث سريع..."></div>
+      <div style="display:flex;gap:8px">
+        <span class="badge" id="hello"></span>
+        <button class="a-ghost" onclick="toggleTheme()">تبديل الوضع</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <section id="v-home">
+      <div class="kpis">
+        <div class="kpi"><div class="t">🚚 إجمالي الطلبات</div><div class="v" id="k-all">—</div></div>
+        <div class="kpi"><div class="t">✅ تم التسليم</div><div class="v" id="k-done">—</div></div>
+        <div class="kpi"><div class="t">⚠️ قيد التنفيذ</div><div class="v" id="k-prog">—</div></div>
+        <div class="kpi"><div class="t">⏳ معلق</div><div class="v" id="k-hold">—</div></div>
+        <div class="kpi"><div class="t">⭐ أفضل سائق / نقاط</div><div class="v" id="k-best">—</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="hd">مخطط الحالة</div>
+          <div class="bd"><canvas id="chart" height="140"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="hd">الخريطة</div>
+          <div class="bd"><div id="map" style="height:300px;border-radius:12px"></div></div>
+        </div>
+      </div>
+      <div class="footer">مرحبًا <span id="uname"></span> — هذه نسخة تجريبية كاملة.</div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="v-orders" style="display:none">
+      <div class="card"><div class="hd" style="display:flex;justify-content:space-between;align-items:center">
+        <span>لوحة الطلبات</span>
+        <div class="searchbar">🔎 <input id="sOrders" placeholder="ابحث في الطلبات"></div>
+      </div>
+      <div class="bd">
+        <table class="tbl" id="tblOrders"><thead><tr>
+          <th>#</th><th>الشركة</th><th>الحالة</th><th>السائق</th><th>السعر</th><th>التاريخ</th>
+        </tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- ASSIGN -->
+    <section id="v-assign" style="display:none">
+      <div class="card"><div class="hd">إسناد طلب</div><div class="bd">
+        <div class="form">
+          <select id="selCompany"><option>مطاعم السعادة</option><option>صيدلية الشفاء</option><option>سوبرماركت البركة</option></select>
+          <select id="selDriver"><option>محمود المصري</option><option>سالم الدارمي</option><option>علي</option></select>
+          <input id="price" placeholder="السعر (د.ك)"/>
+          <button class="a-btn" onclick="assignOrder()">إسناد</button>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- DRIVERS -->
+    <section id="v-drivers" style="display:none">
+      <div class="card"><div class="hd" style="display:flex;justify-content:space-between;align-items:center">
+        <span>إدارة السائقين</span>
+        <div class="searchbar">🔎 <input id="sDrivers" placeholder="ابحث في السائقين"></div>
+      </div><div class="bd">
+        <table class="tbl" id="tblDrivers"><thead><tr>
+          <th>الاسم</th><th>الهاتف</th><th>المنطقة</th><th>نشط</th>
+        </tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- SHIFTS -->
+    <section id="v-shifts" style="display:none">
+      <div class="card"><div class="hd">جداول الشيفتات</div><div class="bd">
+        <table class="tbl" id="tblShifts"><thead><tr>
+          <th>السائق</th><th>بداية الشيفت</th><th>نهاية الشيفت</th><th>ملاحظات</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- PERF -->
+    <section id="v-perf" style="display:none">
+      <div class="card"><div class="hd">تتبع الأداء</div><div class="bd">
+        <table class="tbl" id="tblPerf"><thead><tr>
+          <th>السائق</th><th>طلبات اليوم</th><th>التأخير</th><th>تقييم</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- FLEET -->
+    <section id="v-fleet" style="display:none">
+      <div class="card"><div class="hd">إدارة المركبات</div><div class="bd">
+        <table class="tbl" id="tblFleet"><thead><tr>
+          <th>رقم اللوحة</th><th>الموديل</th><th>آخر صيانة</th><th>الكيلومتر</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- OIL -->
+    <section id="v-oil" style="display:none">
+      <div class="card"><div class="hd">تغيير الزيت</div><div class="bd">
+        <table class="tbl" id="tblOil"><thead><tr>
+          <th>رقم اللوحة</th><th>تاريخ التغيير</th><th>الكيلومتر</th><th>الملاحظات</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- FUEL -->
+    <section id="v-fuel" style="display:none">
+      <div class="card"><div class="hd">بنزين</div><div class="bd">
+        <table class="tbl" id="tblFuel"><thead><tr>
+          <th>رقم اللوحة</th><th>تاريخ</th><th>الكمية (لتر)</th><th>التكلفة</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- SERVICE -->
+    <section id="v-service" style="display:none">
+      <div class="card"><div class="hd">صيانة عامة</div><div class="bd">
+        <table class="tbl" id="tblService"><thead><tr>
+          <th>رقم اللوحة</th><th>نوع الصيانة</th><th>التاريخ</th><th>التكلفة</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- LEDGER -->
+    <section id="v-ledger" style="display:none">
+      <div class="card"><div class="hd" style="display:flex;justify-content:space-between;align-items:center">
+        <span>حركة الحسابات</span>
+        <div class="searchbar">🔎 <input id="sLedger" placeholder="بحث"></div>
+      </div><div class="bd">
+        <table class="tbl" id="tblLedger"><thead><tr>
+          <th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- CONTRACTS -->
+    <section id="v-contracts" style="display:none">
+      <div class="card"><div class="hd">العقود</div><div class="bd">
+        <table class="tbl" id="tblContracts"><thead><tr>
+          <th>الشركة</th><th>بداية</th><th>نهاية</th><th>نسبة</th><th>حالة</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- INVOICES -->
+    <section id="v-invoices" style="display:none">
+      <div class="card"><div class="hd">الفواتير</div><div class="bd">
+        <table class="tbl" id="tblInvoices"><thead><tr>
+          <th>#</th><th>العميل</th><th>تاريخ</th><th>المبلغ</th><th>حالة</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="v-rpt-day" style="display:none">
+      <div class="card"><div class="hd">تقرير اليوم</div><div class="bd">
+        <div class="badge">طلبات: <span id="rptDayCnt"></span></div>
+      </div></div>
+    </section>
+    <section id="v-rpt-range" style="display:none">
+      <div class="card"><div class="hd">تقرير من/إلى</div><div class="bd">
+        <div class="form">
+          <input id="fromDate" type="date"/>
+          <input id="toDate" type="date"/>
+          <button class="a-btn" onclick="runRange()">تصفية</button>
+          <div class="full"><table class="tbl" id="tblRange"><thead><tr>
+           <th>#</th><th>الشركة</th><th>التاريخ</th><th>الحالة</th><th>السعر</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div></div>
+    </section>
+    <section id="v-rpt-drivers" style="display:none">
+      <div class="card"><div class="hd">أداء السائقين</div><div class="bd">
+        <table class="tbl" id="tblRptDrivers"><thead><tr>
+          <th>السائق</th><th>طلبات</th><th>تأخير</th><th>تقييم</th></tr></thead><tbody></tbody></table>
+      </div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="v-settings" style="display:none">
+      <div class="card"><div class="hd">إعدادات المظهر</div><div class="bd">
+        <div class="form">
+          <select id="themeSel">
+            <option value="light">فاتح (افتراضي)</option>
+            <option value="dark">داكن</option>
+          </select>
+          <button class="a-btn" onclick="applyTheme()">تطبيق</button>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- DEV -->
+    <section id="v-dev" style="display:none">
+      <div class="card"><div class="hd">إعدادات المطوّر</div><div class="bd">
+        <div class="form">
+          <button class="a-ghost" onclick="backup()">نسخ احتياطي (تنزيل JSON)</button>
+          <input id="restoreFile" class="full" type="file" accept="application/json" onchange="restore(event)"/>
+        </div>
+      </div></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// Guard
+const sess = JSON.parse(localStorage.getItem('AT_session')||'null');
+if(!sess) location.href='login.html';
+document.getElementById('hello').textContent = 'مرحبًا ' + (sess?.user || '');
+document.getElementById('uname').textContent = sess?.user || '';
+
+// Navigation
+function toggle(id){ document.getElementById(id).classList.toggle('open'); }
+function go(name){
+  document.querySelectorAll('main section').forEach(s=>s.style.display='none');
+  const el = document.getElementById('v-'+name);
+  if(el) el.style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function logout(){ localStorage.removeItem('AT_session'); location.href='login.html'; }
+// Theme
+function toggleTheme(){
+  const html=document.documentElement;
+  const dark = html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme', dark?'light':'dark');
+}
+function applyTheme(){
+  const v = document.getElementById('themeSel').value;
+  document.documentElement.setAttribute('data-theme', v==='dark'?'dark':'light');
+}
+
+// Demo Data
+const ORDERS = [
+  {id:1001, company:'مطاعم السعادة', state:'assigned', driver:'محمود المصري', price:0.5, date:'2025-08-10'},
+  {id:1002, company:'صيدلية الشفاء', state:'assigned', driver:'محمود المصري', price:2.2, date:'2025-08-10'},
+  {id:1003, company:'مطاعم السعادة', state:'delivered', driver:'سالم الدارمي', price:0.7, date:'2025-08-09'},
+  {id:1004, company:'سوبرماركت البركة', state:'pending', driver:'—', price:1.1, date:'2025-08-09'}
+];
+const DRIVERS = [
+  {name:'محمود المصري', phone:'50000001', area:'الكويت', active:true},
+  {name:'سالم الدارمي', phone:'50000002', area:'حولي', active:true},
+  {name:'علي', phone:'50000003', area:'الفروانية', active:false}
+];
+const SHIFTS = [
+  {driver:'محمود المصري', start:'08:00', end:'16:00', note:'صباحي'},
+  {driver:'سالم الدارمي', start:'16:00', end:'00:00', note:'مسائي'}
+];
+const PERF = [
+  {driver:'محمود المصري', orders:8, late:1, rate:'4.8/5'},
+  {driver:'سالم الدارمي', orders:6, late:0, rate:'4.9/5'}
+];
+const FLEET = [
+  {plate:'ك-1234', model:'Kia Rio 2021', last:'2025-08-05', km:54320},
+  {plate:'ك-5678', model:'Hyundai Accent 2020', last:'2025-07-28', km:68500}
+];
+const OIL = [
+  {plate:'ك-5678', date:'2025-08-01', km:68000, note:'فلتر زيت'},
+  {plate:'ك-1234', date:'2025-07-25', km:54000, note:'—'}
+];
+const FUEL = [
+  {plate:'ك-5678', date:'2025-08-11', qty:30, cost:7.2},
+  {plate:'ك-1234', date:'2025-08-11', qty:25, cost:6.0}
+];
+const SERVICE = [
+  {plate:'ك-1234', kind:'فرامل', date:'2025-08-08', cost:15},
+  {plate:'ك-5678', kind:'كهرباء', date:'2025-08-03', cost:9}
+];
+const LEDGER = [
+  {date:'2025-08-10', type:'قبض', amount:120.5, note:'دفعة شركة السعادة'},
+  {date:'2025-08-11', type:'صرف', amount:30, note:'بنزين المركبات'},
+  {date:'2025-08-11', type:'صرف', amount:12, note:'زيت وصيانة بسيطة'}
+];
+const CONTRACTS = [
+  {company:'مطاعم السعادة', start:'2025-08-01', end:'2026-07-31', share:'بالطلب 0.7 د.ك', status:'ساري'},
+  {company:'صيدلية الشفاء', start:'2025-07-01', end:'2026-06-30', share:'بالنسبة 15%', status:'ساري'}
+];
+const INVOICES = [
+  {no:501, client:'مطاعم السعادة', date:'2025-08-10', amount:'120 د.ك', state:'غير مدفوع'},
+  {no:502, client:'صيدلية الشفاء', date:'2025-08-11', amount:'90 د.ك', state:'مدفوع'}
+];
+
+// Populate tables
+function fillTable(id, rows, cols){
+  const tb = document.querySelector('#'+id+' tbody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = cols.map(c=>`<td>${r[c]}</td>`).join('');
+    tb.appendChild(tr);
+  });
+}
+function refreshAll(){
+  // KPIs
+  const total = ORDERS.length;
+  const done = ORDERS.filter(o=>o.state==='delivered').length;
+  const prog = ORDERS.filter(o=>o.state==='assigned').length;
+  const hold = ORDERS.filter(o=>o.state==='pending').length;
+  document.getElementById('k-all').textContent=total;
+  document.getElementById('k-done').textContent=done;
+  document.getElementById('k-prog').textContent=prog;
+  document.getElementById('k-hold').textContent=hold;
+  document.getElementById('k-best').textContent='محمود / 8';
+
+  fillTable('tblOrders', ORDERS, ['id','company','state','driver','price','date']);
+  fillTable('tblDrivers', DRIVERS, ['name','phone','area','active']);
+  fillTable('tblShifts', SHIFTS, ['driver','start','end','note']);
+  fillTable('tblPerf', PERF, ['driver','orders','late','rate']);
+  fillTable('tblFleet', FLEET, ['plate','model','last','km']);
+  fillTable('tblOil', OIL, ['plate','date','km','note']);
+  fillTable('tblFuel', FUEL, ['plate','date','qty','cost']);
+  fillTable('tblService', SERVICE, ['plate','kind','date','cost']);
+  fillTable('tblLedger', LEDGER, ['date','type','amount','note']);
+  fillTable('tblContracts', CONTRACTS, ['company','start','end','share','status']);
+  fillTable('tblInvoices', INVOICES, ['no','client','date','amount','state']);
+
+  // Reports
+  document.getElementById('rptDayCnt').textContent = ORDERS.length;
+}
+refreshAll();
+
+// Filters
+document.getElementById('sOrders').addEventListener('input', e=>{
+  const q = e.target.value.trim();
+  [...document.querySelectorAll('#tblOrders tbody tr')].forEach(tr=>{
+    tr.style.display = tr.textContent.includes(q)?'':'none';
+  });
+});
+document.getElementById('sDrivers').addEventListener('input', e=>{
+  const q = e.target.value.trim();
+  [...document.querySelectorAll('#tblDrivers tbody tr')].forEach(tr=>{
+    tr.style.display = tr.textContent.includes(q)?'':'none';
+  });
+});
+document.getElementById('sLedger').addEventListener('input', e=>{
+  const q = e.target.value.trim();
+  [...document.querySelectorAll('#tblLedger tbody tr')].forEach(tr=>{
+    tr.style.display = tr.textContent.includes(q)?'':'none';
+  });
+});
+
+// Assign
+function assignOrder(){
+  const comp = document.getElementById('selCompany').value;
+  const drv = document.getElementById('selDriver').value;
+  const price = parseFloat(document.getElementById('price').value || '0').toFixed(1);
+  const id = 1000 + ORDERS.length + 1;
+  const today = new Date().toISOString().slice(0,10);
+  ORDERS.push({id, company:comp, state:'assigned', driver:drv, price:price, date:today});
+  refreshAll();
+  alert('تم إسناد الطلب #' + id + ' إلى ' + drv);
+}
+
+// Range report
+function runRange(){
+  const f = document.getElementById('fromDate').value;
+  const t = document.getElementById('toDate').value;
+  const rows = ORDERS.filter(o => (!f || o.date>=f) && (!t || o.date<=t));
+  const tb = document.querySelector('#tblRange tbody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = `<td>${r.id}</td><td>${r.company}</td><td>${r.date}</td><td>${r.state}</td><td>${r.price}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+// Global search (simple)
+document.getElementById('globalSearch').addEventListener('input', e=>{
+  const q = e.target.value.trim();
+  // Filter orders table if visible
+  if(document.getElementById('v-orders').style.display!=='none'){
+    document.getElementById('sOrders').value = q;
+    document.getElementById('sOrders').dispatchEvent(new Event('input'));
+  }
+});
+
+// Chart small
+const ctx = document.getElementById('chart');
+new Chart(ctx,{type:'bar',data:{labels:['معلق','قيد','تم'],datasets:[{data:[
+  ORDERS.filter(o=>o.state==='pending').length,
+  ORDERS.filter(o=>o.state==='assigned').length,
+  ORDERS.filter(o=>o.state==='delivered').length
+], borderWidth:1, borderRadius:8}]
+},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+// Map
+const map=L.map('map').setView([29.3759,47.9774],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+[[29.3759,47.9774],[29.37,48.0],[29.34,47.95]].forEach(p=>L.marker(p).addTo(map));
+// Default view
+go('home');
+</script>
+</body></html>
